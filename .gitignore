@@ -1,0 +1,12 @@
+dist/
+worker/index.js
+*.tar.gz
+.env*
+data/
+node_modules/
+*.sqlite*
+*.db*
+*.key
+*.pem
+*.log
+.DS_Store

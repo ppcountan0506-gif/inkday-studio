@@ -1,0 +1,13 @@
+{
+  "name": "inkday-studio",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node scripts/server.mjs",
+    "dev": "npm start",
+    "github": "node scripts/github.mjs",
+    "test": "node scripts/build.mjs && node scripts/test.mjs && node scripts/test-server.mjs"
+  }
+}

@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>墨日 InkDay｜文章工作室</title><style>/*CSS*/</style></head>
+<body><header><div class="bar"><div class="logo"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#ec5a29"/><path d="M7 31l4-16 13-6 7 7-6 13-16 4 10-10a4 4 0 1 0-2-2z" fill="white"/><path d="M27 6l7 7" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>墨日 <span>InkDay</span></div>
+<nav><button id="writeTab" class="on"><i data-icon="pen"></i>文章創作</button><button id="libTab"><i data-icon="books"></i>文章庫</button></nav>
+<div class="right"><button id="connect"><i data-icon="gear"></i>串接設定</button><span class="avatar" title="個人工作室">墨</span></div></div></header>
+<main id="desk">
+<section class="panel controls"><h2><i data-icon="sliders"></i>創作設定<button id="reset" title="重設表單" aria-label="重設表單"><i data-icon="reset"></i></button></h2>
+<form id="form">
+<label for="topic">主題或關鍵字</label>
+<textarea id="topic" required maxlength="1600" placeholder="例如：連鎖門市如何做好 GEO？"></textarea>
+<button type="button" class="text" id="ideas"><i data-icon="bulb"></i>探索延伸關鍵字</button>
+<div id="suggestions"></div>
+<label for="format">文章類型</label>
+<div class="select"><i data-icon="doc"></i><select id="format"><option value="guide">深度實戰指南</option><option value="short">精簡知識文章</option></select><i data-icon="down"></i></div>
+<div class="hint" id="formatHint">約 3,500～4,500 字 · 含比較表及 8 題 FAQ</div>
+<label for="audience">目標讀者 <small>選填</small></label>
+<input id="audience" placeholder="例如：品牌主、行銷人員" maxlength="240">
+<hr>
+<div class="row"><label for="search"><i data-icon="globe"></i>Google 網路搜尋</label><input type="checkbox" id="search" role="switch"></div>
+<div class="hint" id="searchHint">搜尋受限時，會自動略過搜尋並繼續寫稿。</div>
+<div class="row counts"><label><i data-icon="photo"></i>AI 段落圖片</label><div id="count" role="group" aria-label="圖片數量"><button type="button">0</button><button type="button">1</button><button type="button" class="active">2</button></div></div>
+<button class="primary full" type="submit" id="generate"><i data-icon="spark"></i>生成文章</button>
+<div id="progress" role="status"></div>
+<button class="text" type="button" id="stopRetry" hidden>停止自動重試</button>
+<button class="retry" type="button" id="resume" hidden>繼續上次寫作</button>
+<div class="model" id="model"></div>
+</form></section>
+<section class="panel paper">
+<div class="tools"><div class="tabs"><button id="preview" class="active"><i data-icon="eye"></i>預覽</button><button id="edit"><i data-icon="pen"></i>編輯</button></div>
+<div class="actions"><button id="copy" title="複製文章" aria-label="複製文章"><i data-icon="copy"></i></button><button id="save"><i data-icon="save"></i><span>存入文章庫</span></button><button id="publish" class="black"><i data-icon="wp"></i><span>存到 WordPress 草稿</span></button></div></div>
+<details id="seoPanel">
+<summary>網址與 Yoast SEO <span id="slugLabel"></span></summary>
+<div class="seoBody">
+<label for="slug">文章網址代稱（Slug）</label>
+<input id="slug" placeholder="例如 local-geo-guide" autocomplete="off" spellcheck="false" maxlength="1024">
+<div class="hint" id="permalink"></div>
+<label for="seoTitle">Yoast SEO 標題 <small id="titleCount"></small></label>
+<input id="seoTitle" maxlength="150" placeholder="留白會使用文章標題">
+<label for="seoDescription">Yoast Meta 描述 <small id="descCount"></small></label>
+<textarea id="seoDescription" maxlength="320" placeholder="留白會使用文章摘要"></textarea>
+<div class="hint">代稱可用中文或英文，貼上網址會擷取最後一段。正式網址依 WordPress 設定為準。同步 SEO 欄位需啟用 Yoast SEO 和 InkDay Yoast。</div>
+</div></details>
+<a id="wpEditor" target="_blank" rel="noopener noreferrer" hidden>在 WordPress 後台查看這篇文章 ↗</a><div id="note"></div><article><div id="meta"></div><h1 id="title"></h1><div id="content"></div></article></section>
+</main>
+<section class="library" id="library" hidden><div class="row"><h1>文章庫</h1><button id="new" class="primary">＋ 新增文章</button></div><div id="list" class="panel"></div></section>
+<dialog id="settings"><div class="row"><h2>串接設定</h2><button class="close" aria-label="關閉"><i data-icon="x"></i></button></div>
+<div id="vendors" class="tabs"><button id="googleTab">Google Gemini</button><button id="wpTab">WordPress</button></div>
+<form id="googleForm"><p>使用 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> 的金鑰。寫作、搜尋與圖片各有配額，可能產生費用。</p>
+<label for="key">Gemini API 金鑰</label><input type="password" id="key" autocomplete="off">
+<label for="textModel">文字模型 ID</label><input id="textModel" required>
+<label for="imageModel">圖片模型 ID</label><input id="imageModel" required>
+<button class="primary full">驗證並儲存</button></form>
+<form id="wpForm" hidden><p id="connectionHint" hidden></p><p>請用 WordPress 登入帳號和專用的應用程式密碼。請勿輸入平常登入後台的密碼。</p>
+<label for="site">網站首頁網址</label><input id="site" type="url" required placeholder="https://example.com">
+<p id="profileHint" hidden><a id="profile" target="_blank" rel="noopener noreferrer">前往 WordPress 建立應用程式密碼</a><br>登入後，找到「應用程式密碼」，輸入名稱 InkDay，按「新增應用程式密碼」。完整密碼只顯示一次。</p>
+<label for="user">WordPress 登入帳號</label><input id="user" autocomplete="off" required>
+<label for="pass">應用程式密碼</label><input type="password" id="pass" autocomplete="new-password" aria-describedby="passHint"><div class="hint" id="passHint" role="status"></div>
+<p>請先確認網址正確。測試會將帳密送到該網站驗證，並檢查編輯與上傳權限。</p><button class="black full">測試連線並儲存</button></form>
+<div id="message" tabindex="-1" role="status"></div><button type="button" class="primary full" id="continuePublish" hidden>回到文章確認草稿</button><button id="unlink">移除此串接</button><div class="hint">金鑰與應用程式密碼會加密保存在私人工作室。</div></dialog>
+<dialog id="delivery" aria-labelledby="deliveryTitle" aria-describedby="deliveryText">
+<h2 id="deliveryTitle"></h2><p id="deliveryName"></p><p id="deliveryText" role="status"></p>
+<div class="deliverActions"><button type="button" id="deliveryClose">返回編輯</button><button type="button" id="deliverySettings">檢查串接設定</button><a id="deliverySite" class="black" target="_blank" rel="noopener noreferrer">查看文章</a><button type="button" class="black" id="deliveryYes">確認儲存草稿</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div><script>/*JS*/</script></body></html>
