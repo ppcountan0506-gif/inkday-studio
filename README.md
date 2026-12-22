@@ -37,3 +37,9 @@ GitHub 存放程式碼。這個程式需要 Node.js 伺服器和持久化儲存�
 - 若用自己的伺服器，可透過 SSH 連接埠轉送使用，或以 HTTPS 反向代理連到本機連接埠。使用 HTTPS 反向代理時必須設定 PUBLIC_ORIGIN（例如 https://studio.example.com）和至少 16 碼的 INKDAY_PASSWORD。保留原始 Host、Origin 和 Authorization 標頭，設定登入限流，代理逾時建議至少 180 秒。請勿將 data 對外提供下載。
 - PORT 預設為 3000。INKDAY_DATA_DIR 可指定獨立的永久資料目錄。伺服器以單一程序運作，所有登入者共用同一份工作室。
 - 使用 npm test 可執行模擬 Gemini、WordPress、畫面操作及本機伺服器的測試。測試不需真實帳密，不會呼叫正式的外部 API。
+
+## Railway 預設網址
+
+從私人儲存庫部署，選用單一副本。使用服務的 Generate Domain 建立平台預設網址，連接埠使用 PORT。掛載一個 Volume 至 /data，並在 Railway 私密變數中設定至少 16 碼的隨機 INKDAY_PASSWORD。帳號為 inkday。完成設定後重新部署。服務會讀取 Railway 提供的網域和掛載路徑，不需要購買網域或設定 DNS。
+
+服務在 Railway 缺少預設網域、掛載路徑或合格密碼時會停止啟動。可用 /healthz 檢查服務狀態，該端點只回傳 ok。其他頁面、文章與圖片皆需登入。新部署首次使用需重新串接 Gemini 與 WordPress。

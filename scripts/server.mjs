@@ -1,4 +1,4 @@
-// Single-owner Node.js server. Only the loopback interface is exposed.
+// Single-owner Node.js server. Loopback by default, authenticated HTTPS proxy on Railway.
 import {createServer} from 'node:http'
 import {DatabaseSync} from 'node:sqlite'
 import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs'
@@ -10,14 +10,20 @@ const port=Number(process.env.PORT||3000)
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('PORT 必須是 1 到 65535 的整數。')
 const local='http://127.0.0.1:'+port
 const password=process.env.INKDAY_PASSWORD||''
-const external=process.env.PUBLIC_ORIGIN
+const railway=!!process.env.RAILWAY_PROJECT_ID
+const volume=process.env.RAILWAY_VOLUME_MOUNT_PATH
+const domain=process.env.RAILWAY_PUBLIC_DOMAIN
+if(railway&&(!domain||!volume?.startsWith('/')||volume==='/')){
+ throw Error('Railway 需要預設公開網域及永久儲存空間，請設定後重新部署。')
+}
+const external=railway?'https://'+domain:process.env.PUBLIC_ORIGIN
 const origin=external?new URL(external).origin:local
 if(external && (!origin.startsWith('https://')||external.replace(/\/$/,'')!==origin||password.length<16)){
  throw Error('反向代理需指定 HTTPS PUBLIC_ORIGIN 和至少 16 碼的 INKDAY_PASSWORD。')
 }
 const digest=s=>createHash('sha256').update(s).digest()
 const expected=digest('Basic '+Buffer.from('inkday:'+password).toString('base64'))
-const dir=resolve(process.env.INKDAY_DATA_DIR||'data')
+const dir=resolve(railway?volume:process.env.INKDAY_DATA_DIR||'data')
 process.umask(0o077)
 mkdirSync(dir,{recursive:true,mode:0o700})
 const keyFile=join(dir,'vault.key'),dbFile=join(dir,'studio.sqlite')
@@ -56,6 +62,9 @@ createServer(async(req,res)=>{
  res.setHeader('Cross-Origin-Resource-Policy','same-origin')
  res.setHeader('Cache-Control','no-store')
  try{
+  if(railway&&req.method==='GET'&&req.url==='/healthz'){
+   res.writeHead(200,{'Content-Type':'text/plain'});res.end('ok');return
+  }
   const url=new URL(req.url,origin)
   if(req.headers.host!==url.host||url.origin!==origin||!req.url.startsWith('/')||
     (req.headers.origin&&req.headers.origin!==origin))return fail(403,'網址不符。')
@@ -79,4 +88,4 @@ createServer(async(req,res)=>{
   res.writeHead(response.status,Object.fromEntries(response.headers))
   res.end(body)
  }catch{if(!res.headersSent)fail(500,'工作室無法完成請求。')}
-}).listen(port,'127.0.0.1',()=>console.log('InkDay · '+origin))
+}).listen(port,railway?'0.0.0.0':'127.0.0.1',()=>console.log('InkDay · '+origin))
